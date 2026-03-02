@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaffof To-Do List</title>
+    <style>
+        /* ASOSIY DIZAYN (CSS) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* Chiroyli gradient fon */
+            background: linear-gradient(45deg, #6a11cb 0%, #2575fc 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glass-container {
+            /* Glassmorphism effekti */
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            color: white;
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        button#add-btn {
+            background: #fff;
+            color: #2575fc;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s ease;
+        }
+
+        button#add-btn:hover {
+            transform: scale(1.05);
+            background: #f0f0f0;
+        }
+
+        ul {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Scrollbar dizayni */
+        ul::-webkit-scrollbar { width: 5px; }
+        ul::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+
+        li {
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            animation: slideIn 0.4s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .delete-btn {
+            background: rgba(255, 80, 80, 0.8);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ff3e3e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-container">
+        <h2>Vazifalarim</h2>
+        <div class="input-group">
+            <input type="text" id="todo-input" placeholder="Nimadir yozing..." autocomplete="off">
+            <button id="add-btn">OK</button>
+        </div>
+        <ul id="todo-list"></ul>
+    </div>
+
+    <script>
+        // MANTIQ (JS)
+        const input = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const todoList = document.getElementById('todo-list');
+
+        // Ma'lumotlarni yuklash
+        document.addEventListener('DOMContentLoaded', getTodos);
+
+        addBtn.addEventListener('click', addTodo);
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTodo(); });
+
+        function addTodo() {
+            // Trim() probellarni o'chirib, matn borligini tekshiradi
+            const taskText = input.value.trim();
+
+            if (taskText === "") return; // Bo'sh bo'lsa qo'shmaydi
+
+            createTodoElement(taskText);
+            saveLocal(taskText);
+            input.value = "";
+        }
+
+        function createTodoElement(text) {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span>${text}</span>
+                <button class="delete-btn" onclick="removeTodo(this)">O'chirish</button>
+            `;
+            todoList.appendChild(li);
+        }
+
+        function removeTodo(button) {
+            const item = button.parentElement;
+            const text = item.querySelector('span').innerText;
+            
+            // O'chirish animatsiyasi
+            item.style.transform = "scale(0.8)";
+            item.style.opacity = "0";
+            setTimeout(() => {
+                removeLocal(text);
+                item.remove();
+            }, 300);
+        }
+
+        // LocalStorage xizmatlari
+        function saveLocal(todo) {
+            let todos = localStorage.getItem('todos') ? JSON.parse(localStorage.getItem('todos')) : [];
+            todos.push(todo);
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function getTodos() {
+            let todos = localStorage.getItem('todos') ? JSON.parse(localStorage.getItem('todos')) : [];
+            todos.forEach(todo => createTodoElement(todo));
+        }
+
+        function removeLocal(todo) {
+            let todos = JSON.parse(localStorage.getItem('todos'));
+            const index = todos.indexOf(todo);
+            if (index > -1) {
+                todos.splice(index, 1);
+                localStorage.setItem('todos', JSON.stringify(todos));
+            }
+        }
+    </script>
+</body>
+</html>
